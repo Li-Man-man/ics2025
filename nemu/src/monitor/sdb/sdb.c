@@ -18,6 +18,7 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 #include "sdb.h"
+#include <utils.h>
 
 static int is_batch_mode = false;
 
@@ -47,9 +48,26 @@ static int cmd_c(char *args) {
   return 0;
 }
 
+static int cmd_si(char *args){
+	int step = 0;
 
+	if(args == NULL){ // 只输入“si”的情况
+		printf("Please input args: <si num> !\n");
+		printf("note: only si is wrong!\n");
+		return 0;
+	}
+
+	if(sscanf(args,"%d",&step) == 0){ // 输入“si”后加别的字符的情况
+		printf("Please input args: <si num> !\n");
+		printf("note: si num, not else characters! \n");
+	}
+
+	cpu_exec(step);  //最后执行
+	return 0;
+}
 static int cmd_q(char *args) {
-  return -1;
+	nemu_state.state = NEMU_QUIT;
+	return -1;
 }
 
 static int cmd_help(char *args);
@@ -62,6 +80,7 @@ static struct {
   { "help", "Display information about all supported commands", cmd_help },
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
+  { "si","Execute the NEMU by step",cmd_si},
 
   /* TODO: Add more commands */
 
@@ -125,8 +144,9 @@ void sdb_mainloop() {
     int i;
     for (i = 0; i < NR_CMD; i ++) {
       if (strcmp(cmd, cmd_table[i].name) == 0) {
-        if (cmd_table[i].handler(args) < 0) { return; }
-        break;
+		// 三个作用：1、传递命令行第二个之后的参数 2、执行对应的函数 3、返回值＜0退出循环
+        if (cmd_table[i].handler(args) < 0) { return; } 
+        break;           
       }
     }
 

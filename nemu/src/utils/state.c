@@ -17,6 +17,7 @@
 
 NEMUState nemu_state = { .state = NEMU_STOP };
 
+// 有两种情况可以正常退出：1、顺利执行完代码 2、手动执行q退出
 int is_exit_status_bad() {
   int good = (nemu_state.state == NEMU_END && nemu_state.halt_ret == 0) ||
     (nemu_state.state == NEMU_QUIT);

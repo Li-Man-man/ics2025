@@ -31,5 +31,5 @@ int main(int argc, char *argv[]) {
   /* Start engine. */
   engine_start();
 
-  return is_exit_status_bad();
+  return is_exit_status_bad(); // return 1 时，会有报错 Error 1
 }

@@ -49,25 +49,138 @@ static int cmd_c(char *args) {
 }
 
 static int cmd_si(char *args){
-	int step = 0;
+	int step = 1;
 
-	if(args == NULL){ // 只输入“si”的情况
-		printf("Please input args: <si num> !\n");
-		printf("note: only si is wrong!\n");
+	if((args != NULL) && (sscanf(args,"%d",&step) == 0)){ // 输入“si”后加别的字符的情况
+		printf("你输入的不是“si 数字” !\n");
 		return 0;
 	}
 
-	if(sscanf(args,"%d",&step) == 0){ // 输入“si”后加别的字符的情况
-		printf("Please input args: <si num> !\n");
-		printf("note: si num, not else characters! \n");
-	}
-
-	cpu_exec(step);  //最后执行
+	cpu_exec(step); // NULL的情况与正常情况；只输入si;si+数字
 	return 0;
 }
 static int cmd_q(char *args) {
 	nemu_state.state = NEMU_QUIT;
 	return -1;
+}
+void isa_reg_display();
+static int cmd_info(char *args){
+	// info r
+	char info;
+	char info_r = 'r';
+	//char info_w = 'w';
+
+	if(args == NULL){
+		printf("你输入的是“info” !\n");
+		return 0;
+	}
+
+	if (sscanf(args, "%c", &info) == 0){ 
+		printf("你输入的不是“info r/x”\n");
+		return 0;
+	}
+
+	if(info == info_r){ isa_reg_display();}
+	
+	return 0;
+}
+
+word_t vaddr_read(vaddr_t addr, int len);
+static int cmd_x(char *args){
+	int num = 0;
+	int addr = 0;
+	
+	if(sscanf(args, "%d %x", &num, &addr)==2){
+		for(int i=0;i<num;i++){
+			printf("0x%x : 0x%08x\n", addr + i * 4, vaddr_read(addr + i * 4, 4));
+		}
+	}
+	return 0;
+}
+
+word_t expr(char *e, bool *success);
+void expr_test(){
+	FILE *fp = fopen("/home/lhb/ics2025/nemu/tools/gen-expr/input", "r");
+	if(fp == NULL){
+		printf("不能打开文件！\n");
+		assert('0');
+	}
+
+	// 打开日志输出文件，使用 "w" 模式会覆盖原有内容
+    FILE *fp_log = fopen("/home/lhb/ics2025/nemu/tools/gen-expr/expr_log", "w"); 
+    if(fp_log == NULL){
+        printf("不能创建或打开日志文件 'expr_log'！\n");
+		assert('0');
+    }
+
+	char input_arr[65536];
+
+	while(fgets(input_arr, sizeof(input_arr), fp)!= NULL){ 
+		input_arr[strcspn(input_arr, "\n")] = '\0'; // 去掉最后的“\n”换行符
+		char *space_pos = strchr(input_arr, ' ');
+		if (space_pos == NULL) {
+			// 如果没有找到空格，说明这一行格式不正确
+			printf("格式错误：行内没有空格 - %s\n", input_arr);
+			continue; // 跳过当前行，继续处理下一行
+		}
+		*space_pos = '\0';              // 先把第一个空格的位置弄成结束字符'\0'
+		char *expected_arr = input_arr; // 然后将input_arr数组直接赋值给expected_arr数组
+		char *expr_arr = space_pos + 1; // expr_arr数组可以直接指到空格加1的位置（input_arr数组中）
+		//printf("需要解析的表达式是: %s\n", expr_arr);
+		bool success = true;
+		unsigned actual_result = expr(expr_arr, &success);
+
+		if (!success) {
+			printf("计算失败：表达式无效 - %s\n", expr_arr);
+			continue; // 跳过当前行
+		}
+
+		unsigned expected_result;
+		// 尝试将字符串 expected_str 按照 %u 格式转换为整数，并存储到 expected_result 中
+		if (sscanf(expected_arr, "%u", &expected_result) != 1) {
+			printf("格式错误：预期结果不是有效数字 - %s\n", expected_arr);
+			continue; // 跳过当前行
+		}
+		
+		// 进行比较
+		if (actual_result == expected_result) {
+			fprintf(fp_log,"Right!\n");
+		} else {
+			fprintf(fp_log,"Error! 预期: %u, 实际: %u, 表达式: %s\n", expected_result, actual_result, expr_arr);
+		}
+	}
+
+	fclose(fp); // 关闭输入文件
+    fclose(fp_log); // 关闭日志文件
+}
+
+static int cmd_test(char *args){
+	char info;
+	char info_s = 's';
+	char info_i = 'i';
+	char expr_info[1024];
+
+	int ret = sscanf(args, "%c %[^\n]", &info, expr_info);
+	if(ret == 0 ){
+		printf("错误：识别失败！\n");
+		return 0;
+	}
+	if(ret ==1){
+		if(info==info_i){
+			expr_test();
+		}else{
+			printf("错误：应该是 test i\n");
+		}
+	}
+	else if(ret ==2){
+		if(info == info_s){
+			bool success = true;
+			unsigned result;
+			result = expr(expr_info, &success);
+			printf("表达式的结果为 %u.\n", result);
+		}
+	}
+	return 0;
 }
 
 static int cmd_help(char *args);
@@ -81,7 +194,9 @@ static struct {
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
   { "si","Execute the NEMU by step",cmd_si},
-
+  { "info","Print the regs",cmd_info},
+  { "x", "Print the memory",cmd_x},
+  {"test", "Test the program of expr",cmd_test},
   /* TODO: Add more commands */
 
 };

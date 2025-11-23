@@ -16,7 +16,7 @@
 #include <isa.h>
 #include "local-include/reg.h"
 
-const char *regs[] = {
+const char *regs[] = { // 寄存器的“名字表”
   "$0", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
   "s0", "s1", "a0", "a1", "a2", "a3", "a4", "a5",
   "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7",
@@ -24,6 +24,12 @@ const char *regs[] = {
 };
 
 void isa_reg_display() {
+	int num = sizeof(regs) / sizeof(regs[0]);
+	printf("==============Print Regs: Begin==============\n");
+	for (int i = 0; i < num; i++){
+		printf("%s : 0x%x \n", reg_name(i), gpr(i));
+	}
+	printf("==============Print Regs: End==============\n");
 }
 
 word_t isa_reg_str2val(const char *s, bool *success) {

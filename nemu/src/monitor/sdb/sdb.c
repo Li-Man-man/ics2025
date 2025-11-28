@@ -183,6 +183,17 @@ static int cmd_test(char *args){
 	return 0;
 }
 
+
+static int cmd_p(char *args){
+	// 格式：p $eax + 1 
+	// 有两种情况：直接运算(1+2),取出寄存器中的数再运算（$ra+1）
+	word_t ret;
+	bool success = true;
+	ret = expr(args, &success);
+	printf("表达式的十进制结果为：%d,\n十六进制的结果为：0x%x,\n您输入的字符串为：%s!\n", ret,ret,args);
+	return 0;
+}
+
 static int cmd_help(char *args);
 
 static struct {
@@ -197,6 +208,7 @@ static struct {
   { "info","Print the regs",cmd_info},
   { "x", "Print the memory",cmd_x},
   {"test", "Test the program of expr",cmd_test},
+  {"p","Alu and Print the expr",cmd_p},
   /* TODO: Add more commands */
 
 };

@@ -33,5 +33,15 @@ void isa_reg_display() {
 }
 
 word_t isa_reg_str2val(const char *s, bool *success) {
-  return 0;
+	int num = sizeof(regs) / sizeof(regs[0]);
+	for (int i = 0; i < num; i++){
+		if(strcmp(s,reg_name(i)) == 0){
+			*success = true;
+			Log("寄存器%s的值为0x%x!\n", reg_name(i), gpr(i));
+			return gpr(i);
+		}
+	}
+	//Log("您输入的寄存器字符串为%s!\n", s);
+	*success = false;
+	return 0;
 }

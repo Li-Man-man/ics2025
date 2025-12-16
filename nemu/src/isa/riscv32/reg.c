@@ -37,9 +37,14 @@ word_t isa_reg_str2val(const char *s, bool *success) {
 	for (int i = 0; i < num; i++){
 		if(strcmp(s,reg_name(i)) == 0){
 			*success = true;
-			Log("寄存器%s的值为0x%x!\n", reg_name(i), gpr(i));
+			//Log("寄存器%s的值为0x%x!", reg_name(i), gpr(i));
 			return gpr(i);
 		}
+	}
+	if((strcmp(s,"pc") == 0) || (strcmp(s,"PC") == 0)){  // 识别PC以及pc的值
+		*success = true;
+		Log("此时PC的值为0x%x!", cpu.pc);
+		return cpu.pc;
 	}
 	//Log("您输入的寄存器字符串为%s!\n", s);
 	*success = false;

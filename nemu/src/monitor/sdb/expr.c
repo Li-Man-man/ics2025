@@ -309,15 +309,9 @@ word_t eval(int p, int q){
 				else if(tokens[p].str[0]=='$' && tokens[p].str[1]=='0'){reg_expr = tokens[p].str;}
 				return isa_reg_str2val(reg_expr, &success);
 			case TK_HNUM:
-				//word_t hnum;
-				//sscanf(tokens[p].str, "%x", &hnum); // 这里会解析十六进制数。
-				word_t addr = 0;
-				word_t val = 0;
-				if(sscanf(tokens[p].str, "%x", &addr)==1){
-					val = vaddr_read(addr, 4);
-				}
-				return val;
-				//return hnum;
+				word_t hnum;
+				sscanf(tokens[p].str, "%x", &hnum); // 这里会解析十六进制数。
+				return hnum;
 				// 进制的转换，只存在于“字符串”和“整数”的转化过程中。
 				// 十进制和十六进制是一种“显示方式”，当代码运行的时候，都是word_t类型的
 			default:
@@ -344,7 +338,8 @@ word_t eval(int p, int q){
 				printf("错误：此时的子表达式为： %d to %d\n", p, q);
 			}
 			if(tokens[p].type == TK_DER){
-				return eval(p + 1, q);
+				word_t addr = eval(p + 1, q);
+				return vaddr_read(addr, 4);
 			}
 		}
 		//Log("下一组eval为: eval(%d,%d);eval(%d,%d)", p, op - 1, op + 1, q);

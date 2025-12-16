@@ -20,6 +20,7 @@
 #include "sdb.h"
 #include <utils.h>
 
+
 static int is_batch_mode = false;
 
 void init_regex();
@@ -64,11 +65,12 @@ static int cmd_q(char *args) {
 	return -1;
 }
 void isa_reg_display();
+void show_watchpoint();
 static int cmd_info(char *args){
 	// info r
 	char info;
 	char info_r = 'r';
-	//char info_w = 'w';
+	char info_w = 'w';
 
 	if(args == NULL){
 		printf("你输入的是“info” !\n");
@@ -81,7 +83,7 @@ static int cmd_info(char *args){
 	}
 
 	if(info == info_r){ isa_reg_display();}
-	
+	if(info == info_w){show_watchpoint();}
 	return 0;
 }
 
@@ -194,6 +196,26 @@ static int cmd_p(char *args){
 	return 0;
 }
 
+// 监视点的作用是：当值变化时通知我（以中断的形式）
+// 当表达式EXPR的值发生变化时, 暂停程序执行
+
+void set_watchpoint(char *e);
+static int cmd_w(char *args){
+	if(args ==NULL){
+		printf("不能只输入w,应该加上表达式！\n");
+	}
+	set_watchpoint(args);
+	return 0;
+}
+void delet_watchpoint(int no);
+static int cmd_d(char *args){
+	int no = 0;
+	if(sscanf(args, "%d", &no)==1){
+		delet_watchpoint(no);
+	}
+	return 0;
+}
+
 static int cmd_help(char *args);
 
 static struct {
@@ -209,6 +231,8 @@ static struct {
   { "x", "Print the memory",cmd_x},
   {"test", "Test the program of expr",cmd_test},
   {"p","Alu and Print the expr",cmd_p},
+  {"w","Set the watchpoints",cmd_w},
+  {"d","Delet the watchpoint",cmd_d},
   /* TODO: Add more commands */
 
 };

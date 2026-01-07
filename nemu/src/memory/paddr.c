@@ -29,10 +29,16 @@ paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
 static word_t pmem_read(paddr_t addr, int len) {
   word_t ret = host_read(guest_to_host(addr), len);
+  #ifdef CONFIG_MTRACE
+  Log("read:  addr = " FMT_PADDR ", len = %d, data = " FMT_WORD, addr, len, ret);
+  #endif
   return ret;
 }
 
 static void pmem_write(paddr_t addr, int len, word_t data) {
+  #ifdef CONFIG_MTRACE
+  Log("write:  addr = " FMT_PADDR ", len = %d, data = " FMT_WORD, addr, len, data);
+  #endif
   host_write(guest_to_host(addr), len, data);
 }
 
